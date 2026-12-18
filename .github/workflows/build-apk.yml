@@ -5,6 +5,9 @@ on:
     branches: [main, master]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -33,3 +36,12 @@ jobs:
         with:
           name: Aadibility-apk
           path: Aadibility.apk
+
+      - name: Save the APK in the repository (dist/)
+        run: |
+          mkdir -p dist && cp Aadibility.apk dist/Aadibility.apk
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add dist/Aadibility.apk
+          git commit -m "Add built APK" || echo "nothing to commit"
+          git push
