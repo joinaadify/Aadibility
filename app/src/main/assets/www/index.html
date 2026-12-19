@@ -70,6 +70,23 @@ input,select,textarea{display:block;width:100%;margin-top:4px;padding:12px;borde
 .pad{display:grid;grid-template-columns:repeat(3,72px);gap:12px;margin-top:8px}
 .pad button{height:64px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:24px;display:grid;place-items:center}
 .pad button:active{background:var(--line)}.pad .ic{width:26px;height:26px}
+
+.hero .top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.hero .top button{margin-top:0;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.hero .top .ic{width:16px;height:16px}
+.mnav{display:flex;align-items:center;background:#ffffff26;border-radius:14px;padding:3px}
+.hero .mnav button{margin:0;padding:0;background:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;color:#fff}
+.mnav .ic{width:16px;height:16px}.mnav span{font-size:13px;font-weight:700;padding:0 4px;white-space:nowrap}
+.hero .acts{display:flex;gap:8px;margin-top:12px}
+.hero .acts button{flex:1;margin:0;padding:10px 4px;font-size:12px;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:5px;min-width:0}
+.hero .acts .ic{width:15px;height:15px}
+.hero .acts button:first-child{flex:1.6}.hero .acts button.armed{background:#d64545}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stile{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:14px;border-radius:16px;background:var(--bg);border:1px solid var(--line);text-align:left;min-height:100px}
+.stile:active{border-color:var(--brand)}
+.stile .si{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#12805c22;color:var(--brand);margin-bottom:6px}
+.stile b{font-size:14px}.stile small{color:var(--mute);font-size:12px}
+.stile.danger .si{background:#d6454522;color:var(--red)}.stile.danger b{color:var(--red)}
 [hidden]{display:none!important}
 #toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-150%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;transition:.3s;z-index:20;white-space:nowrap;opacity:0}
 #toast.on{transform:translate(-50%,0);opacity:1}
@@ -309,7 +326,7 @@ else if (typeof exports === 'object'){
 <script>
 'use strict';
 const KEY='aadiKhaata.v1';
-const ICONS={"trash-2": "<path d=\"M3 6h18\" /><path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\" /><path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\" /><line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\" /><line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\" />", "rotate-ccw": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /><path d=\"M3 3v5h5\" />", "lock": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /><path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />", "fingerprint": "<path d=\"M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4\" /><path d=\"M14 13.12c0 2.38 0 6.38-1 8.88\" /><path d=\"M17.29 21.02c.12-.6.43-2.3.5-3.02\" /><path d=\"M2 12a10 10 0 0 1 18-6\" /><path d=\"M2 16h.01\" /><path d=\"M21.8 16c.2-2 .131-5.354 0-6\" /><path d=\"M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2\" /><path d=\"M8.65 22c.21-.66.45-1.32.57-2\" /><path d=\"M9 6.8a6 6 0 0 1 9 5.2v2\" />", "delete": "<path d=\"M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z\" /><path d=\"m12 9 6 6\" /><path d=\"m18 9-6 6\" />", "receipt": "<path d=\"M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z\" /><path d=\"M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8\" /><path d=\"M12 17.5v-11\" />", "life-buoy": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"m4.93 4.93 4.24 4.24\" /><path d=\"m14.83 9.17 4.24-4.24\" /><path d=\"m14.83 14.83 4.24 4.24\" /><path d=\"m9.17 14.83-4.24 4.24\" /><circle cx=\"12\" cy=\"12\" r=\"4\" />", "zap": "<path d=\"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z\" />", "shopping-cart": "<circle cx=\"8\" cy=\"21\" r=\"1\" /><circle cx=\"19\" cy=\"21\" r=\"1\" /><path d=\"M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12\" />", "wallet": "<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\" /><path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\" />", "plus": "<path d=\"M5 12h14\" /><path d=\"M12 5v14\" />", "settings": "<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\" /><circle cx=\"12\" cy=\"12\" r=\"3\" />", "calendar-days": "<path d=\"M8 2v4\" /><path d=\"M16 2v4\" /><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\" /><path d=\"M3 10h18\" /><path d=\"M8 14h.01\" /><path d=\"M12 14h.01\" /><path d=\"M16 14h.01\" /><path d=\"M8 18h.01\" /><path d=\"M12 18h.01\" /><path d=\"M16 18h.01\" />", "utensils": "<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\" /><path d=\"M7 2v20\" /><path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\" />", "house": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />", "bus": "<path d=\"M8 6v6\" /><path d=\"M15 6v6\" /><path d=\"M2 12h19.6\" /><path d=\"M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3\" /><circle cx=\"7\" cy=\"18\" r=\"2\" /><path d=\"M9 18h5\" /><circle cx=\"16\" cy=\"18\" r=\"2\" />", "lightbulb": "<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\" /><path d=\"M9 18h6\" /><path d=\"M10 22h4\" />", "package": "<path d=\"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z\" /><path d=\"M12 22V12\" /><path d=\"m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7\" /><path d=\"m7.5 4.27 9 5.15\" />", "tag": "<path d=\"M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z\" /><circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />", "shopping-bag": "<path d=\"M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z\" /><path d=\"M3 6h18\" /><path d=\"M16 10a4 4 0 0 1-8 0\" />", "pencil": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" /><path d=\"m15 5 4 4\" />", "target": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><circle cx=\"12\" cy=\"12\" r=\"6\" /><circle cx=\"12\" cy=\"12\" r=\"2\" />", "download": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /><polyline points=\"7 10 12 15 17 10\" /><line x1=\"12\" x2=\"12\" y1=\"15\" y2=\"3\" />", "upload": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /><polyline points=\"17 8 12 3 7 8\" /><line x1=\"12\" x2=\"12\" y1=\"3\" y2=\"15\" />", "database": "<ellipse cx=\"12\" cy=\"5\" rx=\"9\" ry=\"3\" /><path d=\"M3 5V19A9 3 0 0 0 21 19V5\" /><path d=\"M3 12A9 3 0 0 0 21 12\" />", "arrow-left": "<path d=\"m12 19-7-7 7-7\" /><path d=\"M19 12H5\" />", "chevron-left": "<path d=\"m15 18-6-6 6-6\" />", "chevron-right": "<path d=\"m9 18 6-6-6-6\" />", "x": "<path d=\"M18 6 6 18\" /><path d=\"m6 6 12 12\" />", "check": "<path d=\"M20 6 9 17l-5-5\" />", "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\" /><path d=\"M12 2v2\" /><path d=\"M12 20v2\" /><path d=\"m4.93 4.93 1.41 1.41\" /><path d=\"m17.66 17.66 1.41 1.41\" /><path d=\"M2 12h2\" /><path d=\"M20 12h2\" /><path d=\"m6.34 17.66-1.41 1.41\" /><path d=\"m19.07 4.93-1.41 1.41\" />", "moon": "<path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\" />", "smartphone": "<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\" /><path d=\"M12 18h.01\" />", "banknote": "<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\" /><circle cx=\"12\" cy=\"12\" r=\"2\" /><path d=\"M6 12h.01M18 12h.01\" />"};
+const ICONS={"timer": "<line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\" /><line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\" /><circle cx=\"12\" cy=\"14\" r=\"8\" />", "key-round": "<path d=\"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z\" /><circle cx=\"16.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />", "lock-open": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /><path d=\"M7 11V7a5 5 0 0 1 9.9-1\" />", "trash-2": "<path d=\"M3 6h18\" /><path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\" /><path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\" /><line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\" /><line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\" />", "rotate-ccw": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /><path d=\"M3 3v5h5\" />", "lock": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /><path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />", "fingerprint": "<path d=\"M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4\" /><path d=\"M14 13.12c0 2.38 0 6.38-1 8.88\" /><path d=\"M17.29 21.02c.12-.6.43-2.3.5-3.02\" /><path d=\"M2 12a10 10 0 0 1 18-6\" /><path d=\"M2 16h.01\" /><path d=\"M21.8 16c.2-2 .131-5.354 0-6\" /><path d=\"M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2\" /><path d=\"M8.65 22c.21-.66.45-1.32.57-2\" /><path d=\"M9 6.8a6 6 0 0 1 9 5.2v2\" />", "delete": "<path d=\"M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z\" /><path d=\"m12 9 6 6\" /><path d=\"m18 9-6 6\" />", "receipt": "<path d=\"M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z\" /><path d=\"M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8\" /><path d=\"M12 17.5v-11\" />", "life-buoy": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"m4.93 4.93 4.24 4.24\" /><path d=\"m14.83 9.17 4.24-4.24\" /><path d=\"m14.83 14.83 4.24 4.24\" /><path d=\"m9.17 14.83-4.24 4.24\" /><circle cx=\"12\" cy=\"12\" r=\"4\" />", "zap": "<path d=\"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z\" />", "shopping-cart": "<circle cx=\"8\" cy=\"21\" r=\"1\" /><circle cx=\"19\" cy=\"21\" r=\"1\" /><path d=\"M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12\" />", "wallet": "<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\" /><path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\" />", "plus": "<path d=\"M5 12h14\" /><path d=\"M12 5v14\" />", "settings": "<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\" /><circle cx=\"12\" cy=\"12\" r=\"3\" />", "calendar-days": "<path d=\"M8 2v4\" /><path d=\"M16 2v4\" /><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\" /><path d=\"M3 10h18\" /><path d=\"M8 14h.01\" /><path d=\"M12 14h.01\" /><path d=\"M16 14h.01\" /><path d=\"M8 18h.01\" /><path d=\"M12 18h.01\" /><path d=\"M16 18h.01\" />", "utensils": "<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\" /><path d=\"M7 2v20\" /><path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\" />", "house": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />", "bus": "<path d=\"M8 6v6\" /><path d=\"M15 6v6\" /><path d=\"M2 12h19.6\" /><path d=\"M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3\" /><circle cx=\"7\" cy=\"18\" r=\"2\" /><path d=\"M9 18h5\" /><circle cx=\"16\" cy=\"18\" r=\"2\" />", "lightbulb": "<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\" /><path d=\"M9 18h6\" /><path d=\"M10 22h4\" />", "package": "<path d=\"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z\" /><path d=\"M12 22V12\" /><path d=\"m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7\" /><path d=\"m7.5 4.27 9 5.15\" />", "tag": "<path d=\"M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z\" /><circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />", "shopping-bag": "<path d=\"M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z\" /><path d=\"M3 6h18\" /><path d=\"M16 10a4 4 0 0 1-8 0\" />", "pencil": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" /><path d=\"m15 5 4 4\" />", "target": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><circle cx=\"12\" cy=\"12\" r=\"6\" /><circle cx=\"12\" cy=\"12\" r=\"2\" />", "download": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /><polyline points=\"7 10 12 15 17 10\" /><line x1=\"12\" x2=\"12\" y1=\"15\" y2=\"3\" />", "upload": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /><polyline points=\"17 8 12 3 7 8\" /><line x1=\"12\" x2=\"12\" y1=\"3\" y2=\"15\" />", "database": "<ellipse cx=\"12\" cy=\"5\" rx=\"9\" ry=\"3\" /><path d=\"M3 5V19A9 3 0 0 0 21 19V5\" /><path d=\"M3 12A9 3 0 0 0 21 12\" />", "arrow-left": "<path d=\"m12 19-7-7 7-7\" /><path d=\"M19 12H5\" />", "chevron-left": "<path d=\"m15 18-6-6 6-6\" />", "chevron-right": "<path d=\"m9 18 6-6-6-6\" />", "x": "<path d=\"M18 6 6 18\" /><path d=\"m6 6 12 12\" />", "check": "<path d=\"M20 6 9 17l-5-5\" />", "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\" /><path d=\"M12 2v2\" /><path d=\"M12 20v2\" /><path d=\"m4.93 4.93 1.41 1.41\" /><path d=\"m17.66 17.66 1.41 1.41\" /><path d=\"M2 12h2\" /><path d=\"M20 12h2\" /><path d=\"m6.34 17.66-1.41 1.41\" /><path d=\"m19.07 4.93-1.41 1.41\" />", "moon": "<path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\" />", "smartphone": "<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\" /><path d=\"M12 18h.01\" />", "banknote": "<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\" /><circle cx=\"12\" cy=\"12\" r=\"2\" /><path d=\"M6 12h.01M18 12h.01\" />"};
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
 const TABS=[['exp','receipt','Expenses'],['emergency','life-buoy','Emergency'],['urgent','zap','Urgent'],['shop','shopping-cart','Shopping'],['inc','wallet','Income']];
 const CATS={Food:['utensils','#d96a2b'],Rent:['house','#6c5ce7'],Transport:['bus','#2f86d6'],'Electricity & Gas':['lightbulb','#b88600'],Shopping:['shopping-bag','#d6457f'],Miscellaneous:['package','#64808f']};
@@ -499,10 +516,9 @@ function fundView(){
     <button class="card row" style="width:100%;text-align:left" data-act="editDep" data-id="${x.id}">
       <span class="grow"><b>${esc(x.note||(x.amount<0?'Withdrawal':'Deposit'))}</b><br><span class="mute">${nice(x.date)}</span></span>
       <span class="amt ${x.amount<0?'neg':''}">${x.amount<0?'−':'+'}${money(Math.abs(x.amount))}</span></button>`).join('');
-  return `<section class="hero" style="${tab==='urgent'?'--t:#e07a2f;--t2:#a8461a':''}"><p>${name}</p><b>${money(total)}</b>
+  return `<section class="hero" style="${tab==='urgent'?'--t:#e07a2f;--t2:#a8461a':''}"><div class="top"><span><p>${name}</p><b>${money(total)}</b></span><button data-act="target">${ic('target')} Set target</button></div>
     <p>of ${money(f.target)} · ${Math.round(pct)}%</p>${bar(pct)}
-    <div class="row"><div>Remaining<strong>${money(left)}</strong></div><div>Saved ${whenWord()}<strong>${money(onDay)}</strong></div><div>Daily goal<strong>${money(f.daily)}</strong></div></div>
-    <button data-act="target">${ic('target')} Set target</button></section>
+    <div class="row"><div>Remaining<strong>${money(left)}</strong></div><div>Saved ${whenWord()}<strong>${money(onDay)}</strong></div><div>Daily goal<strong>${money(f.daily)}</strong></div></div></section>
     <div class="card" style="margin-top:12px">${plan}${f.daily?`<button class="btn" data-act="quick">${ic('plus')} Add today's ${money(f.daily)}</button>`:''}</div>
     <h2><span>History</span></h2>${rows||empty(sel?'No entries on this date.':'No savings yet. Start today!')}`;
 }
@@ -522,6 +538,7 @@ function monthlyTile(){
     <span class="row"><span style="${box}">Bought<strong style="${num}">${m.got}/${m.count}</strong></span>
     <span style="${box}">Months<strong style="${num}">${m.months}</strong></span></span></button>`;
 }
+const monthShort=m=>new Date(m+'-01T00:00').toLocaleDateString('en-GB',{month:'short',year:'numeric'});
 function monthlyView(){
   const m=monthlyStats(),items=monthItems(mMonth);
   const earlier=monthsWithItems().find(x=>x<mMonth);
@@ -533,14 +550,14 @@ function monthlyView(){
       <span class="dot" style="background:#12805c22;color:var(--brand)">${ic('calendar-days')}</span>
       <span class="grow"><b>${monthName(k)}</b><br><span class="mute">${monthItems(k).length} items</span></span>
       <span class="amt">${money(sum(monthItems(k),x=>x.price))}</span></button>`).join('');
-  return `<div class="row" style="margin-bottom:10px"><button class="icon" data-act="closeMonthly" aria-label="Back">${ic('arrow-left')}</button><b class="grow">Monthly items</b></div>
-    <div class="datebar"><button class="icon" data-act="prevMonth" aria-label="Previous month">${ic('chevron-left')}</button><b>${monthName(mMonth)}${mMonth===thisMonth()?' <span class="mute">(this month)</span>':''}</b>
-    <button class="icon" data-act="nextMonth" aria-label="Next month">${ic('chevron-right')}</button></div>
-    <section class="hero" style="--t:#0f7d63;--t2:#0a4a3a"><p>Total for ${monthName(mMonth)}</p><b>${money(m.total)}</b>
+  const armR=resetArmed===mMonth,armD=delArmed===mMonth;
+  return `<section class="hero" style="--t:#0f7d63;--t2:#0a4a3a">
+    <div class="top"><span><p>Total</p><b>${money(m.total)}</b></span>
+    <span class="mnav"><button data-act="prevMonth" aria-label="Previous month">${ic('chevron-left')}</button><span>${monthShort(mMonth)}</span><button data-act="nextMonth" aria-label="Next month">${ic('chevron-right')}</button></span></div>
     <div class="row"><div>Bought<strong>${m.got}/${m.count}</strong></div><div>Spent<strong>${money(m.spent)}</strong></div><div>To buy<strong>${money(m.total-m.spent)}</strong></div></div>${bar(m.count?m.got/m.count*100:0)}
-    <div style="display:flex;gap:8px;flex-wrap:wrap">${m.total?`<button data-act="monthlyToExp">${m.got?'Add bought total to expenses':'Add total to expenses'}</button>`:''}
-    <button data-act="resetMonthly">${ic('rotate-ccw')} ${resetArmed===mMonth?'Tap again to reset':'Reset to default'}</button>
-    ${m.count?`<button data-act="deleteMonth">${ic('trash-2')} ${delArmed===mMonth?'Tap again to delete':'Delete month'}</button>`:''}</div></section>
+    <div class="acts">${m.total?`<button data-act="monthlyToExp" aria-label="${m.got?'Add bought total to expenses':'Add total to expenses'}">${ic('receipt')} Add to expense</button>`:''}
+    <button data-act="resetMonthly" class="${armR?'armed':''}" aria-label="Reset to default items">${ic('rotate-ccw')} ${armR?'Sure?':'Reset'}</button>
+    ${m.count?`<button data-act="deleteMonth" class="${armD?'armed':''}" aria-label="Delete this month">${ic('trash-2')} ${armD?'Sure?':'Delete'}</button>`:''}</div></section>
     <h2><span>Items</span><span class="mute">tap to edit or delete</span></h2>
     ${rows||empty(`No items for ${monthName(mMonth)}.<br>Tap the add button to add one.`+(earlier?`<button class="btn" data-act="copyMonthly">Copy ${items.length?'':'all '}items from ${monthName(earlier)}</button>`:''))}
     ${items.length?`<div class="card row" style="margin-top:12px;background:var(--brand);color:#fff;border:0"><b class="grow">Total</b><b class="amt">${money(m.total)}</b></div>`:''}
@@ -790,24 +807,27 @@ async function bioToggle(){
 /* ---------- settings, backup & restore ---------- */
 function settings(){
   const d=$('#sheet');
-  const themes=[['light','sun','Light'],['dark','moon','Dark'],['system','smartphone','System']];
+  const T={light:['sun','Light'],dark:['moon','Dark'],system:['smartphone','System']};
+  const DL=[[0,'Immediately'],[30000,'After 30 sec'],[60000,'After 1 min'],[300000,'After 5 min']];
+  const dl=lockCfg?(DL.find(x=>x[0]===(lockCfg.delay??30000))||DL[1]):null;
+  const tile=(act,icon,title,val,cls='')=>`<button class="stile ${cls}" data-act="${act}"><span class="si">${ic(icon)}</span><b>${title}</b>${val?`<small>${val}</small>`:''}</button>`;
+  const tiles=[
+    tile('themeCycle',T[S.theme][0],'Theme',T[S.theme][1]),
+    tile('currency','banknote','Currency',esc(S.currency)),
+    ...(lockCfg?[
+      tile('lockSetup','key-round','Change PIN','4 digits'),
+      ...(bioOK||lockCfg.cred?[tile('bioToggle','fingerprint','Fingerprint',lockCfg.cred?'On':'Off')]:[]),
+      tile('delayCycle','timer','Auto-lock',dl[1]),
+      tile('lockOff','lock-open','Turn off lock','','danger')
+    ]:[tile('lockSetup','lock','App lock','Off')]),
+    tile('backup','download','Backup','JSON file'),
+    tile('backupDb','database','Backup','SQLite file'),
+    tile('restore','upload','Restore','From a backup')
+  ];
   const mark=k=>`${k}: ${status[{localStorage:'local',IndexedDB:'idb',SQLite:'sqlite'}[k]]?'saving':'unavailable'}`;
-  d.innerHTML=`<h2 style="margin-top:0">Settings</h2>
-    <label>Theme</label><div class="seg">${themes.map(([k,i,n])=>`<button class="${S.theme===k?'on':''}" data-act="theme" data-id="${k}">${ic(i)} ${n}</button>`).join('')}</div>
-    <label>Currency<input id="cur" maxlength="5" value="${esc(S.currency)}"></label>
-    <label>App lock</label>
-    ${lockCfg?`<button class="btn" data-act="lockSetup">${ic('lock')} Change PIN</button>
-      ${bioOK||lockCfg.cred?`<button class="btn alt" data-act="bioToggle">${ic('fingerprint')} Biometric unlock: ${lockCfg.cred?'On (tap to turn off)':'Off (tap to turn on)'}</button>`:''}
-      <label>Lock when I leave the app<select id="delay">${[[0,'Immediately'],[30000,'After 30 seconds'],[60000,'After 1 minute'],[300000,'After 5 minutes']].map(([v,n])=>`<option value="${v}" ${v===(lockCfg.delay??30000)?'selected':''}>${n}</option>`).join('')}</select></label>
-      <button class="btn alt" data-act="lockOff">Turn off app lock</button>`
-    :`<button class="btn alt" data-act="lockSetup">${ic('lock')} Turn on app lock</button>`}
-    <button class="btn" data-act="backup">${ic('download')} Backup file (JSON)</button>
-    <button class="btn" data-act="backupDb">${ic('database')} Backup database (SQLite)</button>
-    <button class="btn alt" data-act="restore">${ic('upload')} Restore from a backup</button>
-    <p class="mute" style="margin-top:10px">${['localStorage','IndexedDB','SQLite'].map(mark).join(' · ')}.<br>Restoring replaces current data.</p>
+  d.innerHTML=`<h2 style="margin-top:0">Settings</h2><div class="sgrid">${tiles.join('')}</div>
+    <p class="mute" style="margin-top:12px">${['localStorage','IndexedDB','SQLite'].map(mark).join(' · ')}.<br>Restoring replaces current data.</p>
     <button class="btn alt" data-act="close">Close</button>`;
-  const dl=d.querySelector('#delay');if(dl)dl.onchange=e=>{lockCfg.delay=+e.target.value;saveLock();toast('Saved')};
-  d.querySelector('#cur').onchange=e=>{S.currency=e.target.value.trim()||'Rs';save();render()};
   if(!d.open)d.showModal();
 }
 function download(data,type,ext){
@@ -881,7 +901,9 @@ document.addEventListener('click',e=>{
     jump,prev:()=>step(-1),next:()=>step(1),
     allDates:()=>{sel='';$('#sheet').close();render()},
     settings,quickLock,lockSetup,lockOff,bioToggle,
-    theme:()=>{S.theme=id;save();render();settings()},
+    themeCycle:()=>{const o=['light','dark','system'];S.theme=o[(o.indexOf(S.theme)+1)%3];save();render();settings()},
+    currency:()=>form('Currency',[['cur','Currency symbol (up to 5 characters)','text',S.currency,req]],v=>{S.currency=v.cur.trim().slice(0,5)||'Rs'}),
+    delayCycle:()=>{const o=[0,30000,60000,300000];lockCfg.delay=o[(o.indexOf(lockCfg.delay??30000)+1)%4];saveLock();settings()},
     backup:()=>download(JSON.stringify(S,null,2),'application/json','json'),
     backupDb:()=>{if(!db)return toast('SQLite is not available');writeDb();download(db.export(),'application/vnd.sqlite3','sqlite')},
     restore:()=>{picking=Date.now();$('#file').click()},
