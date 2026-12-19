@@ -316,9 +316,10 @@ const CATS={Food:['utensils','#d96a2b'],Rent:['house','#6c5ce7'],Transport:['bus
 const NEW='＋ Custom category';
 const catInfo=c=>Object.hasOwn(CATS,c)?CATS[c]:['tag','#4b6fb5'];
 const allCats=()=>[...new Set([...Object.keys(CATS),...S.expenses.map(x=>x.cat)])];
-const blank=()=>({version:2,updated:0,currency:'Rs',theme:'system',expenses:[],incomes:[],emergency:{target:0,by:'',daily:0,log:[]},urgent:{target:0,by:'',daily:0,log:[]},lists:[]});
+const SEED=[["Flour 20 kg packet", "1 packet", 3600], ["Sugar", "5 Kg", 700], ["Tea Patti", "1/5 kg", 1200], ["Dalda", "4 Packets", 1840], ["4 Types of Dalls", "1 Kg", 1200], ["Salt", "3 Packets", 90], ["Laal Mirch", "1 Pao", 200], ["Dana Mirch", "1 Pao", 200], ["Haldi", "1 Pao", 200], ["Murgh Masala", "4 Packets", 320], ["Biryani Masala", "4 Packets", 320], ["Chat Masala", "4 Packets", 200], ["Garam Masala", "4 Packets", 320], ["Daal Masala", "4 Packets", 320], ["Aalo", "5 KG", 500], ["Piaz", "3 Kg", 300], ["Tamatar", "3 Kg", 400], ["Lehsan", "2 Kg", 300], ["Chawal Tota", "5 Kg", 900], ["Saban", "4 Packs", 600], ["Tarain", "4 Packets", 200], ["Sirf Excel", "1.5 kg", 400], ["Noodels", "4 Packs", 400], ["Double Roti", "1 Packet", 200], ["Dahi", "1 Kg", 300], ["Dhanya", "1 Pack", 200], ["Cold Rinks", "6 Packs", 1000], ["Biscuits", "4 Packs", 200], ["Nimko", "2 Packs", 200], ["Murghi", "2 KG", 1500], ["Qeema", "", 1200]].map(([name,qty,price],i)=>({id:'m'+(i+1),name,qty,price}));
+const blank=()=>({version:2,monthly:SEED.map(x=>({...x})),updated:0,currency:'Rs',theme:'system',expenses:[],incomes:[],emergency:{target:0,by:'',daily:0,log:[]},urgent:{target:0,by:'',daily:0,log:[]},lists:[]});
 
-let S=blank(),tab='exp',openList=null,sel='',db=null,SQL=null;
+let S=blank(),tab='exp',openList=null,monthlyOpen=false,sel='',db=null,SQL=null;
 const status={local:false,idb:false,sqlite:false};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -343,7 +344,7 @@ function clean(d){
   if(d.version===1&&num(d.income))incomes.push({id:uid(),amount:num(d.income),note:'Monthly income',date:day().slice(0,8)+'01'});
   return{version:2,updated:num(d.updated),currency:str(d.currency||'Rs').slice(0,5),theme:['light','dark'].includes(d.theme)?d.theme:'system',
     expenses:d.expenses.map(x=>({id:id(x.id),amount:num(x.amount),cat:str(x.cat).trim()||'Miscellaneous',note:str(x.note),detail:str(x.detail),date:date(x.date)})),
-    incomes,emergency:fund(d.emergency),urgent:fund(d.urgent),
+    incomes,monthly:(Array.isArray(d.monthly)?d.monthly:SEED).map(m=>({id:id(m.id),name:str(m.name),qty:str(m.qty),price:num(m.price)})),emergency:fund(d.emergency),urgent:fund(d.urgent),
     lists:d.lists.map(l=>({id:id(l.id),name:str(l.name),date:date(l.date),items:(l.items||[]).map(i=>({id:id(i.id),name:str(i.name),qty:num(i.qty),price:num(i.price),done:!!i.done}))}))};
 }
 
@@ -355,16 +356,18 @@ CREATE TABLE IF NOT EXISTS income(id TEXT,date TEXT,name TEXT,amount REAL);
 CREATE TABLE IF NOT EXISTS funds(fund TEXT PRIMARY KEY,target REAL,daily REAL,by_date TEXT);
 CREATE TABLE IF NOT EXISTS fund_entries(fund TEXT,id TEXT,date TEXT,note TEXT,amount REAL);
 CREATE TABLE IF NOT EXISTS lists(id TEXT,date TEXT,name TEXT);
+CREATE TABLE IF NOT EXISTS monthly(id TEXT,name TEXT,qty TEXT,price REAL);
 CREATE TABLE IF NOT EXISTS items(list_id TEXT,id TEXT,name TEXT,qty REAL,price REAL,done INTEGER);`;
 function writeDb(){
   db.run('BEGIN');
   try{
-    ['meta','expenses','income','funds','fund_entries','lists','items'].forEach(t=>db.run('DELETE FROM '+t));
+    ['meta','expenses','income','funds','fund_entries','lists','items','monthly'].forEach(t=>db.run('DELETE FROM '+t));
     const add=(t,v)=>db.run(`INSERT INTO ${t} VALUES(${v.map(()=>'?').join()})`,v);
     ['version','updated','currency','theme'].forEach(k=>add('meta',[k,String(S[k])]));
     S.expenses.forEach(x=>add('expenses',[x.id,x.date,x.note,x.cat,x.amount,x.detail||'']));
     S.incomes.forEach(x=>add('income',[x.id,x.date,x.note,x.amount]));
     ['emergency','urgent'].forEach(k=>{const f=S[k];add('funds',[k,f.target,f.daily,f.by]);f.log.forEach(x=>add('fund_entries',[k,x.id,x.date,x.note,x.amount]))});
+    S.monthly.forEach(m=>add('monthly',[m.id,m.name,m.qty,m.price]));
     S.lists.forEach(l=>{add('lists',[l.id,l.date,l.name]);l.items.forEach(i=>add('items',[l.id,i.id,i.name,i.qty,i.price,+i.done]))});
     db.run('COMMIT');
   }catch(e){db.run('ROLLBACK');throw e}
@@ -378,6 +381,7 @@ function readDb(bytes){
     return clean({...meta,version:+meta.version,
       expenses:all('SELECT * FROM expenses ORDER BY rowid').map(x=>({id:x.id,date:x.date,note:x.name,cat:x.category,amount:x.amount,detail:x.note})),
       incomes:all('SELECT id,date,name AS note,amount FROM income ORDER BY rowid'),
+      monthly:all("SELECT name FROM sqlite_master WHERE type='table' AND name='monthly'").length?all('SELECT id,name,qty,price FROM monthly ORDER BY rowid'):undefined,
       emergency:fund('emergency'),urgent:fund('urgent'),
       lists:all('SELECT * FROM lists ORDER BY rowid').map(l=>({...l,items:all('SELECT * FROM items WHERE list_id=? ORDER BY rowid',[l.id])}))});
   }finally{src.close()}
@@ -502,11 +506,36 @@ function fundView(){
     <h2><span>History</span></h2>${rows||empty(sel?'No entries on this date.':'No savings yet. Start today!')}`;
 }
 
+function monthlyStats(){
+  const t=sum(S.monthly,m=>m.price),top=S.monthly.reduce((a,m)=>m.price>(a?.price??-1)?m:a,null);
+  return{total:t,count:S.monthly.length,top};
+}
+function monthlyTile(){
+  const m=monthlyStats();
+  return `<button class="hero" style="width:100%;text-align:left;--t:#0f7d63;--t2:#0a4a3a" data-act="openMonthly">
+    <span class="row"><span class="grow"><p>Monthly items</p><b>${money(m.total)}</b></span>${ic('chevron-right')}</span>
+    <span class="row"><span style="flex:1;background:#ffffff22;border-radius:12px;padding:8px 10px;font-size:12px">Items<strong style="display:block;font-size:15px">${m.count}</strong></span>
+    <span style="flex:1;background:#ffffff22;border-radius:12px;padding:8px 10px;font-size:12px">Highest<strong style="display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${m.top?esc(m.top.name):'—'}</strong></span></span></button>`;
+}
+function monthlyView(){
+  const m=monthlyStats();
+  const rows=S.monthly.map((x,i)=>`<button class="card row" style="width:100%;text-align:left" data-act="editMonthly" data-id="${x.id}">
+      <span class="mute" style="width:24px;text-align:center;flex:none">${i+1}</span>
+      <span class="grow"><b>${esc(x.name)}</b>${x.qty?`<br><span class="mute">${esc(x.qty)}</span>`:''}</span>
+      <span class="amt">${money(x.price)}</span></button>`).join('');
+  return `<div class="row" style="margin-bottom:10px"><button class="icon" data-act="closeMonthly" aria-label="Back">${ic('arrow-left')}</button><b class="grow">Monthly items</b></div>
+    <section class="hero" style="--t:#0f7d63;--t2:#0a4a3a"><p>Total every month</p><b>${money(m.total)}</b>
+    <div class="row"><div>Items<strong>${m.count}</strong></div><div>Highest<strong>${m.top?money(m.top.price):'—'}</strong></div></div>
+    ${m.total?'<button data-act="monthlyToExp">Add total to expenses</button>':''}</section>
+    <h2><span>Items</span><span class="mute">tap to edit or delete</span></h2>${rows||empty('No monthly items yet.<br>Tap the add button to add one.')}
+    <div class="card row" style="margin-top:12px;background:var(--brand);color:#fff;border:0"><b class="grow">Total</b><b class="amt">${money(m.total)}</b></div>`;
+}
 function shopView(){
+  if(monthlyOpen)return monthlyView();
   const l=S.lists.find(x=>x.id===openList);
   if(!l){
     openList=null;
-    return `<h2><span>My shopping lists</span></h2>`+(S.lists.filter(l=>inSel(l.date)).map(l=>{
+    return monthlyTile()+`<h2><span>My shopping lists</span></h2>`+(S.lists.filter(l=>inSel(l.date)).map(l=>{
       const done=l.items.filter(i=>i.done).length;
       return `<button class="card" style="width:100%;text-align:left" data-act="open" data-id="${l.id}">
         <span class="row"><span class="grow"><b>${esc(l.name)}</b><br><span class="mute">${nice(l.date)} · ${done}/${l.items.length} bought</span></span>
@@ -532,7 +561,7 @@ function render(){
     <button class="icon" data-act="next" aria-label="Next">${ic('chevron-right')}</button><button class="icon" data-act="allDates" aria-label="Show all dates">${ic('x')}</button></div>`:'';
   $('#view').innerHTML=datebar+views[tab]();
   $('#nav').innerHTML=TABS.map(([k,i,n])=>`<button class="${k===tab?'on':''}" data-act="tab" data-id="${k}">${ic(i)}<span>${n}</span></button>`).join('');
-  $('#fab').setAttribute('aria-label',tab==='shop'?(openList?'Add item':'New list'):ADD[tab]);
+  $('#fab').setAttribute('aria-label',tab==='shop'?(monthlyOpen?'Add monthly item':openList?'Add item':'New list'):ADD[tab]);
 }
 
 /* ---------- bottom sheet forms ---------- */
@@ -593,6 +622,13 @@ function itemForm(l,i){
     ['name','Item name','text',i?.name??'',req],['qty','Quantity','number',i?.qty??1,req],['price','Price per unit','number',i?.price??'']],
     v=>{const n={name:v.name,qty:+v.qty,price:+v.price};i?Object.assign(i,n):l.items.push({id:uid(),done:false,...n})},
     i&&(()=>remove(l.items,i)));
+}
+function monthlyForm(x){
+  form(x?'Edit monthly item':'Add monthly item',[
+    ['name','Item name','text',x?.name??'',req],['qty','Quantity','text',x?.qty??'','placeholder="e.g. 5 Kg, 4 Packets, 1 Pao"'],
+    ['price','Price (total for this item)','number',x?.price??'',req]],
+    v=>{const n={name:v.name,qty:v.qty,price:+v.price};x?Object.assign(x,n):S.monthly.push({id:uid(),...n})},
+    x&&(()=>remove(S.monthly,x)));
 }
 function listForm(l){
   form(l?'Edit list':'New shopping list',[['name','List name','text',l?.name??'',req],['date','Date','date',l?.date??viewDay(),req]],
@@ -782,7 +818,7 @@ $('#file').onchange=async e=>{
     const bytes=new Uint8Array(await file.arrayBuffer());
     const isDb=new TextDecoder().decode(bytes.slice(0,15))==='SQLite format 3';
     S=isDb?readDb(bytes):clean(JSON.parse(new TextDecoder().decode(bytes)));
-    openList=null;sel='';save();render();$('#sheet').close();toast('Backup restored');
+    openList=null;monthlyOpen=false;sel='';save();render();$('#sheet').close();toast('Backup restored');
   }catch(err){$('#sheet').close();toast('Not a valid Aadibility backup')}
 };
 
@@ -791,8 +827,12 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const id=b.dataset.id,l=S.lists.find(x=>x.id===openList),f=S[tab];
   const act={
-    tab:()=>{tab=id;openList=null;render();scrollTo(0,0)},
-    add:()=>tab==='exp'?expenseForm():tab==='inc'?incomeForm():tab==='shop'?(l?itemForm(l):listForm()):savingForm(),
+    tab:()=>{tab=id;openList=null;monthlyOpen=false;render();scrollTo(0,0)},
+    openMonthly:()=>{monthlyOpen=true;render();scrollTo(0,0)},
+    closeMonthly:()=>{monthlyOpen=false;render()},
+    editMonthly:()=>monthlyForm(S.monthly.find(x=>x.id===id)),
+    monthlyToExp:()=>expenseForm(null,{amount:monthlyStats().total,cat:'Food',note:'Monthly items'}),
+    add:()=>tab==='shop'&&monthlyOpen?monthlyForm():tab==='exp'?expenseForm():tab==='inc'?incomeForm():tab==='shop'?(l?itemForm(l):listForm()):savingForm(),
     editExp:()=>expenseForm(S.expenses.find(x=>x.id===id)),
     editInc:()=>incomeForm(S.incomes.find(x=>x.id===id)),
     editDep:()=>savingForm(f.log.find(x=>x.id===id)),
@@ -821,6 +861,7 @@ document.addEventListener('click',e=>{
 window.__back=()=>{
   if(!$('#lock').hidden)return false;
   const d=$('#sheet');if(d.open){d.close();return true}
+  if(tab==='shop'&&monthlyOpen){monthlyOpen=false;render();return true}
   if(tab==='shop'&&openList){openList=null;render();return true}
   if(sel){sel='';render();return true}
   if(tab!=='exp'){tab='exp';render();return true}
