@@ -90,7 +90,9 @@ input,select,textarea{display:block;width:100%;margin-top:4px;padding:12px;borde
 
 .dcard{width:100%;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:14px;margin-bottom:12px;box-shadow:0 2px 10px #0001;transition:filter .3s,opacity .3s}
 .dcard.paid{filter:grayscale(1);opacity:.7}
-.dhead{display:flex;gap:10px;align-items:center}
+.dhead{display:flex;gap:10px;align-items:flex-start}
+.dside{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:none}
+.dstat{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--mute)}
 .avatar{width:46px;height:46px;border-radius:18px;display:grid;place-items:center;flex:none}
 .avatar .ic{width:24px;height:24px}
 .avatar.m{background:#2f86d622;color:#2f86d6}.avatar.f{background:#d6457f22;color:#d6457f}
@@ -613,10 +615,10 @@ function debtView(){
   const cards=list.map(d=>{
     const p=debtPaid(d),pc=d.amount?Math.round(p/d.amount*100):100,armed=debtArmed===d.id;
     return `<article class="dcard ${d.done?'paid':''}">
-      <div class="dhead"><button class="check" data-act="tickDebt" data-id="${d.id}" aria-label="Mark as paid" aria-pressed="${d.done}">${d.done?ic('check'):''}</button>
-        <span class="avatar ${d.gender}">${ic(d.gender==='f'?'female':'male')}</span>
+      <div class="dhead"><span class="avatar ${d.gender}">${ic(d.gender==='f'?'female':'male')}</span>
         <span class="grow" style="min-width:0"><b>${esc(d.name)}</b><br><span class="chip ${d.done?'ok':'due'}">${d.done?'Paid':'Due'}</span></span>
-        <span class="amt" style="font-size:16px">${money(d.amount)}</span></div>
+        <span class="dside"><span class="dstat">Status<button class="check" data-act="tickDebt" data-id="${d.id}" aria-label="Mark as paid" aria-pressed="${d.done}">${d.done?ic('check'):''}</button></span>
+        <span class="amt" style="font-size:16px">${money(d.amount)}</span></span></div>
       <div class="dmeta">${d.phone?`<span>${ic('phone')}${esc(d.phone)}</span>`:''}${d.address?`<span>${ic('map-pin')}${esc(d.address)}</span>`:''}<span>${ic('calendar-days')}Loan taken ${nice(d.date)}</span></div>
       ${bar(pc)}<div class="row mute" style="margin-top:6px;font-size:12px"><span class="grow">Paid ${money(p)} · ${pc}%</span><span>${d.done?'Cleared':'Due '+money(d.amount-p)}</span></div>
       <div class="dact">${d.done?'':`<button data-act="payDebt" data-id="${d.id}">${ic('plus')} Payment</button>`}
