@@ -64,7 +64,7 @@ input,select,textarea{display:block;width:100%;margin-top:4px;padding:12px;borde
 .seg button.on{background:var(--brand);border-color:var(--brand);color:#fff}
  .bigbio{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:16px;color:var(--brand);font-weight:700}
 .bigbio .ic{width:64px;height:64px;padding:14px;border-radius:50%;background:#12805c1c;border:2px solid var(--brand)}
-#lock{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
+#lock{position:fixed;inset:0;z-index:25;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
 .dots{display:flex;gap:14px;margin:18px 0 6px}.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--brand)}.dots i.on{background:var(--brand)}
 .lockmsg{min-height:20px;color:var(--red);font-size:13px}
 .pad{display:grid;grid-template-columns:repeat(3,72px);gap:12px;margin-top:8px}
@@ -993,12 +993,13 @@ window.__back=()=>{
   $('#date').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   applyTheme();
   if(NATIVE)try{NATIVE.setSecure(!!lockCfg)}catch(e){}
-  if(lockCfg)showLock();
+  if(lockCfg)showLock(false);
   bioAvailable().then(v=>bioOK=v);
   await load();
   render();
   await splash;
   $('#splash').classList.add('off');
+  if(lockCfg&&!$('#lock').hidden&&lockCfg.cred)tryBio();
 })();
 </script>
 </body>
