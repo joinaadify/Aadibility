@@ -87,6 +87,22 @@ input,select,textarea{display:block;width:100%;margin-top:4px;padding:12px;borde
 .stile .si{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#12805c22;color:var(--brand);margin-bottom:6px}
 .stile b{font-size:14px}.stile small{color:var(--mute);font-size:12px}
 .stile.danger .si{background:#d6454522;color:var(--red)}.stile.danger b{color:var(--red)}
+
+.dcard{width:100%;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:14px;margin-bottom:12px;box-shadow:0 2px 10px #0001;transition:filter .3s,opacity .3s}
+.dcard.paid{filter:grayscale(1);opacity:.7}
+.dhead{display:flex;gap:10px;align-items:center}
+.avatar{width:46px;height:46px;border-radius:18px;display:grid;place-items:center;flex:none}
+.avatar .ic{width:24px;height:24px}
+.avatar.m{background:#2f86d622;color:#2f86d6}.avatar.f{background:#d6457f22;color:#d6457f}
+.chip{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px;margin-top:2px}
+.chip.due{background:#f59e0b2e;color:#b45309}.chip.ok{background:#12805c22;color:var(--brand)}
+.dmeta{display:grid;gap:5px;margin:12px 0 4px;font-size:13px;color:var(--mute)}
+.dmeta span{display:flex;gap:7px;align-items:center;min-width:0}.dmeta .ic{width:15px;height:15px}
+.dcard .bar{margin-top:8px}
+.dcard.paid .check{background:var(--brand);border-color:var(--brand)}
+.dact{display:flex;gap:8px;margin-top:12px}
+.dact button{flex:1;padding:10px 4px;border-radius:14px;background:var(--bg);border:1px solid var(--line);font-size:12px;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+.dact .ic{width:15px;height:15px}.dact .del{color:var(--red)}.dact .del.armed{background:var(--red);border-color:var(--red);color:#fff}
 [hidden]{display:none!important}
 #toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-150%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;transition:.3s;z-index:20;white-space:nowrap;opacity:0}
 #toast.on{transform:translate(-50%,0);opacity:1}
@@ -326,18 +342,18 @@ else if (typeof exports === 'object'){
 <script>
 'use strict';
 const KEY='aadiKhaata.v1';
-const ICONS={"timer": "<line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\" /><line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\" /><circle cx=\"12\" cy=\"14\" r=\"8\" />", "key-round": "<path d=\"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z\" /><circle cx=\"16.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />", "lock-open": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /><path d=\"M7 11V7a5 5 0 0 1 9.9-1\" />", "trash-2": "<path d=\"M3 6h18\" /><path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\" /><path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\" /><line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\" /><line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\" />", "rotate-ccw": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /><path d=\"M3 3v5h5\" />", "lock": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /><path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />", "fingerprint": "<path d=\"M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4\" /><path d=\"M14 13.12c0 2.38 0 6.38-1 8.88\" /><path d=\"M17.29 21.02c.12-.6.43-2.3.5-3.02\" /><path d=\"M2 12a10 10 0 0 1 18-6\" /><path d=\"M2 16h.01\" /><path d=\"M21.8 16c.2-2 .131-5.354 0-6\" /><path d=\"M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2\" /><path d=\"M8.65 22c.21-.66.45-1.32.57-2\" /><path d=\"M9 6.8a6 6 0 0 1 9 5.2v2\" />", "delete": "<path d=\"M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z\" /><path d=\"m12 9 6 6\" /><path d=\"m18 9-6 6\" />", "receipt": "<path d=\"M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z\" /><path d=\"M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8\" /><path d=\"M12 17.5v-11\" />", "life-buoy": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"m4.93 4.93 4.24 4.24\" /><path d=\"m14.83 9.17 4.24-4.24\" /><path d=\"m14.83 14.83 4.24 4.24\" /><path d=\"m9.17 14.83-4.24 4.24\" /><circle cx=\"12\" cy=\"12\" r=\"4\" />", "zap": "<path d=\"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z\" />", "shopping-cart": "<circle cx=\"8\" cy=\"21\" r=\"1\" /><circle cx=\"19\" cy=\"21\" r=\"1\" /><path d=\"M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12\" />", "wallet": "<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\" /><path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\" />", "plus": "<path d=\"M5 12h14\" /><path d=\"M12 5v14\" />", "settings": "<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\" /><circle cx=\"12\" cy=\"12\" r=\"3\" />", "calendar-days": "<path d=\"M8 2v4\" /><path d=\"M16 2v4\" /><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\" /><path d=\"M3 10h18\" /><path d=\"M8 14h.01\" /><path d=\"M12 14h.01\" /><path d=\"M16 14h.01\" /><path d=\"M8 18h.01\" /><path d=\"M12 18h.01\" /><path d=\"M16 18h.01\" />", "utensils": "<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\" /><path d=\"M7 2v20\" /><path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\" />", "house": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />", "bus": "<path d=\"M8 6v6\" /><path d=\"M15 6v6\" /><path d=\"M2 12h19.6\" /><path d=\"M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3\" /><circle cx=\"7\" cy=\"18\" r=\"2\" /><path d=\"M9 18h5\" /><circle cx=\"16\" cy=\"18\" r=\"2\" />", "lightbulb": "<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\" /><path d=\"M9 18h6\" /><path d=\"M10 22h4\" />", "package": "<path d=\"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z\" /><path d=\"M12 22V12\" /><path d=\"m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7\" /><path d=\"m7.5 4.27 9 5.15\" />", "tag": "<path d=\"M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z\" /><circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />", "shopping-bag": "<path d=\"M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z\" /><path d=\"M3 6h18\" /><path d=\"M16 10a4 4 0 0 1-8 0\" />", "pencil": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" /><path d=\"m15 5 4 4\" />", "target": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><circle cx=\"12\" cy=\"12\" r=\"6\" /><circle cx=\"12\" cy=\"12\" r=\"2\" />", "download": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /><polyline points=\"7 10 12 15 17 10\" /><line x1=\"12\" x2=\"12\" y1=\"15\" y2=\"3\" />", "upload": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /><polyline points=\"17 8 12 3 7 8\" /><line x1=\"12\" x2=\"12\" y1=\"3\" y2=\"15\" />", "database": "<ellipse cx=\"12\" cy=\"5\" rx=\"9\" ry=\"3\" /><path d=\"M3 5V19A9 3 0 0 0 21 19V5\" /><path d=\"M3 12A9 3 0 0 0 21 12\" />", "arrow-left": "<path d=\"m12 19-7-7 7-7\" /><path d=\"M19 12H5\" />", "chevron-left": "<path d=\"m15 18-6-6 6-6\" />", "chevron-right": "<path d=\"m9 18 6-6-6-6\" />", "x": "<path d=\"M18 6 6 18\" /><path d=\"m6 6 12 12\" />", "check": "<path d=\"M20 6 9 17l-5-5\" />", "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\" /><path d=\"M12 2v2\" /><path d=\"M12 20v2\" /><path d=\"m4.93 4.93 1.41 1.41\" /><path d=\"m17.66 17.66 1.41 1.41\" /><path d=\"M2 12h2\" /><path d=\"M20 12h2\" /><path d=\"m6.34 17.66-1.41 1.41\" /><path d=\"m19.07 4.93-1.41 1.41\" />", "moon": "<path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\" />", "smartphone": "<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\" /><path d=\"M12 18h.01\" />", "banknote": "<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\" /><circle cx=\"12\" cy=\"12\" r=\"2\" /><path d=\"M6 12h.01M18 12h.01\" />"};
+const ICONS={"hand-coins": "<path d=\"M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17\" /><path d=\"m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9\" /><path d=\"m2 16 6 6\" /><circle cx=\"16\" cy=\"9\" r=\"2.9\" /><circle cx=\"6\" cy=\"5\" r=\"3\" />", "phone": "<path d=\"M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z\" />", "map-pin": "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\" /><circle cx=\"12\" cy=\"10\" r=\"3\" />", "timer": "<line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\" /><line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\" /><circle cx=\"12\" cy=\"14\" r=\"8\" />", "key-round": "<path d=\"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z\" /><circle cx=\"16.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />", "lock-open": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /><path d=\"M7 11V7a5 5 0 0 1 9.9-1\" />", "trash-2": "<path d=\"M3 6h18\" /><path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\" /><path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\" /><line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\" /><line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\" />", "rotate-ccw": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /><path d=\"M3 3v5h5\" />", "lock": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /><path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />", "fingerprint": "<path d=\"M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4\" /><path d=\"M14 13.12c0 2.38 0 6.38-1 8.88\" /><path d=\"M17.29 21.02c.12-.6.43-2.3.5-3.02\" /><path d=\"M2 12a10 10 0 0 1 18-6\" /><path d=\"M2 16h.01\" /><path d=\"M21.8 16c.2-2 .131-5.354 0-6\" /><path d=\"M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2\" /><path d=\"M8.65 22c.21-.66.45-1.32.57-2\" /><path d=\"M9 6.8a6 6 0 0 1 9 5.2v2\" />", "delete": "<path d=\"M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z\" /><path d=\"m12 9 6 6\" /><path d=\"m18 9-6 6\" />", "receipt": "<path d=\"M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z\" /><path d=\"M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8\" /><path d=\"M12 17.5v-11\" />", "life-buoy": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"m4.93 4.93 4.24 4.24\" /><path d=\"m14.83 9.17 4.24-4.24\" /><path d=\"m14.83 14.83 4.24 4.24\" /><path d=\"m9.17 14.83-4.24 4.24\" /><circle cx=\"12\" cy=\"12\" r=\"4\" />", "zap": "<path d=\"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z\" />", "shopping-cart": "<circle cx=\"8\" cy=\"21\" r=\"1\" /><circle cx=\"19\" cy=\"21\" r=\"1\" /><path d=\"M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12\" />", "wallet": "<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\" /><path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\" />", "plus": "<path d=\"M5 12h14\" /><path d=\"M12 5v14\" />", "settings": "<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\" /><circle cx=\"12\" cy=\"12\" r=\"3\" />", "calendar-days": "<path d=\"M8 2v4\" /><path d=\"M16 2v4\" /><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\" /><path d=\"M3 10h18\" /><path d=\"M8 14h.01\" /><path d=\"M12 14h.01\" /><path d=\"M16 14h.01\" /><path d=\"M8 18h.01\" /><path d=\"M12 18h.01\" /><path d=\"M16 18h.01\" />", "utensils": "<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\" /><path d=\"M7 2v20\" /><path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\" />", "house": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />", "bus": "<path d=\"M8 6v6\" /><path d=\"M15 6v6\" /><path d=\"M2 12h19.6\" /><path d=\"M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3\" /><circle cx=\"7\" cy=\"18\" r=\"2\" /><path d=\"M9 18h5\" /><circle cx=\"16\" cy=\"18\" r=\"2\" />", "lightbulb": "<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\" /><path d=\"M9 18h6\" /><path d=\"M10 22h4\" />", "package": "<path d=\"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z\" /><path d=\"M12 22V12\" /><path d=\"m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7\" /><path d=\"m7.5 4.27 9 5.15\" />", "tag": "<path d=\"M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z\" /><circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />", "shopping-bag": "<path d=\"M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z\" /><path d=\"M3 6h18\" /><path d=\"M16 10a4 4 0 0 1-8 0\" />", "pencil": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" /><path d=\"m15 5 4 4\" />", "target": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><circle cx=\"12\" cy=\"12\" r=\"6\" /><circle cx=\"12\" cy=\"12\" r=\"2\" />", "download": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /><polyline points=\"7 10 12 15 17 10\" /><line x1=\"12\" x2=\"12\" y1=\"15\" y2=\"3\" />", "upload": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /><polyline points=\"17 8 12 3 7 8\" /><line x1=\"12\" x2=\"12\" y1=\"3\" y2=\"15\" />", "database": "<ellipse cx=\"12\" cy=\"5\" rx=\"9\" ry=\"3\" /><path d=\"M3 5V19A9 3 0 0 0 21 19V5\" /><path d=\"M3 12A9 3 0 0 0 21 12\" />", "arrow-left": "<path d=\"m12 19-7-7 7-7\" /><path d=\"M19 12H5\" />", "chevron-left": "<path d=\"m15 18-6-6 6-6\" />", "chevron-right": "<path d=\"m9 18 6-6-6-6\" />", "x": "<path d=\"M18 6 6 18\" /><path d=\"m6 6 12 12\" />", "check": "<path d=\"M20 6 9 17l-5-5\" />", "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\" /><path d=\"M12 2v2\" /><path d=\"M12 20v2\" /><path d=\"m4.93 4.93 1.41 1.41\" /><path d=\"m17.66 17.66 1.41 1.41\" /><path d=\"M2 12h2\" /><path d=\"M20 12h2\" /><path d=\"m6.34 17.66-1.41 1.41\" /><path d=\"m19.07 4.93-1.41 1.41\" />", "moon": "<path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\" />", "smartphone": "<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\" /><path d=\"M12 18h.01\" />", "banknote": "<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\" /><circle cx=\"12\" cy=\"12\" r=\"2\" /><path d=\"M6 12h.01M18 12h.01\" />", "male": "<circle cx=\"12\" cy=\"7\" r=\"4\"/><path d=\"M5 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2\"/>", "female": "<circle cx=\"12\" cy=\"5.5\" r=\"3.5\"/><path d=\"M12 10 6.5 20.5h11z\"/><path d=\"M9.5 20.5V22M14.5 20.5V22\"/>"};
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
-const TABS=[['exp','receipt','Expenses'],['emergency','life-buoy','Emergency'],['urgent','zap','Urgent'],['shop','shopping-cart','Shopping'],['inc','wallet','Income']];
+const TABS=[['exp','receipt','Expenses'],['emergency','life-buoy','Emergency'],['urgent','zap','Urgent'],['shop','shopping-cart','Shopping'],['debt','hand-coins','Debt']];
 const CATS={Food:['utensils','#d96a2b'],Rent:['house','#6c5ce7'],Transport:['bus','#2f86d6'],'Electricity & Gas':['lightbulb','#b88600'],Shopping:['shopping-bag','#d6457f'],Miscellaneous:['package','#64808f']};
 const NEW='＋ Custom category';
 const catInfo=c=>Object.hasOwn(CATS,c)?CATS[c]:['tag','#4b6fb5'];
 const allCats=()=>[...new Set([...Object.keys(CATS),...S.expenses.map(x=>x.cat)])];
 const thisMonth=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
 const SEED=[["Flour 20 kg packet", "1 packet", 3600], ["Sugar", "5 Kg", 700], ["Tea Patti", "1/5 kg", 1200], ["Dalda", "4 Packets", 1840], ["4 Types of Dalls", "1 Kg", 1200], ["Salt", "3 Packets", 90], ["Laal Mirch", "1 Pao", 200], ["Dana Mirch", "1 Pao", 200], ["Haldi", "1 Pao", 200], ["Murgh Masala", "4 Packets", 320], ["Biryani Masala", "4 Packets", 320], ["Chat Masala", "4 Packets", 200], ["Garam Masala", "4 Packets", 320], ["Daal Masala", "4 Packets", 320], ["Aalo", "5 KG", 500], ["Piaz", "3 Kg", 300], ["Tamatar", "3 Kg", 400], ["Lehsan", "2 Kg", 300], ["Chawal Tota", "5 Kg", 900], ["Saban", "4 Packs", 600], ["Tarain", "4 Packets", 200], ["Sirf Excel", "1.5 kg", 400], ["Noodels", "4 Packs", 400], ["Double Roti", "1 Packet", 200], ["Dahi", "1 Kg", 300], ["Dhanya", "1 Pack", 200], ["Cold Rinks", "6 Packs", 1000], ["Biscuits", "4 Packs", 200], ["Nimko", "2 Packs", 200], ["Murghi", "2 KG", 1500], ["Qeema", "", 1200]].map(([name,qty,price],i)=>({id:'m'+(i+1),name,qty,price,month:thisMonth(),done:false}));
-const blank=()=>({version:2,monthly:SEED.map(x=>({...x})),updated:0,currency:'Rs',theme:'system',expenses:[],incomes:[],emergency:{target:0,by:'',daily:0,log:[]},urgent:{target:0,by:'',daily:0,log:[]},lists:[]});
+const blank=()=>({version:2,debts:[],monthly:SEED.map(x=>({...x})),updated:0,currency:'Rs',theme:'system',expenses:[],incomes:[],emergency:{target:0,by:'',daily:0,log:[]},urgent:{target:0,by:'',daily:0,log:[]},lists:[]});
 
-let S=blank(),tab='exp',openList=null,monthlyOpen=false,mMonth=thisMonth(),resetArmed='',resetTimer=0,delArmed='',delTimer=0,sel='',db=null,SQL=null;
+let S=blank(),tab='exp',openList=null,monthlyOpen=false,debtArmed='',debtTimer=0,mMonth=thisMonth(),resetArmed='',resetTimer=0,delArmed='',delTimer=0,sel='',db=null,SQL=null;
 const status={local:false,idb:false,sqlite:false};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -362,7 +378,7 @@ function clean(d){
   if(d.version===1&&num(d.income))incomes.push({id:uid(),amount:num(d.income),note:'Monthly income',date:day().slice(0,8)+'01'});
   return{version:2,updated:num(d.updated),currency:str(d.currency||'Rs').slice(0,5),theme:['light','dark'].includes(d.theme)?d.theme:'system',
     expenses:d.expenses.map(x=>({id:id(x.id),amount:num(x.amount),cat:str(x.cat).trim()||'Miscellaneous',note:str(x.note),detail:str(x.detail),date:date(x.date)})),
-    incomes,monthly:(Array.isArray(d.monthly)?d.monthly:SEED).map(m=>({id:id(m.id),name:str(m.name),qty:str(m.qty),price:num(m.price),done:!!+m.done,month:/^\d{4}-\d\d$/.test(m.month)?m.month:thisMonth()})),emergency:fund(d.emergency),urgent:fund(d.urgent),
+    incomes,debts:(Array.isArray(d.debts)?d.debts:[]).map(x=>({id:id(x.id),gender:x.gender==='f'?'f':'m',name:str(x.name),phone:str(x.phone),address:str(x.address),date:date(x.date),amount:num(x.amount),paid:num(x.paid),done:!!+x.done})),monthly:(Array.isArray(d.monthly)?d.monthly:SEED).map(m=>({id:id(m.id),name:str(m.name),qty:str(m.qty),price:num(m.price),done:!!+m.done,month:/^\d{4}-\d\d$/.test(m.month)?m.month:thisMonth()})),emergency:fund(d.emergency),urgent:fund(d.urgent),
     lists:d.lists.map(l=>({id:id(l.id),name:str(l.name),date:date(l.date),items:(l.items||[]).map(i=>({id:id(i.id),name:str(i.name),qty:num(i.qty),price:num(i.price),done:!!i.done}))}))};
 }
 
@@ -375,16 +391,18 @@ CREATE TABLE IF NOT EXISTS funds(fund TEXT PRIMARY KEY,target REAL,daily REAL,by
 CREATE TABLE IF NOT EXISTS fund_entries(fund TEXT,id TEXT,date TEXT,note TEXT,amount REAL);
 CREATE TABLE IF NOT EXISTS lists(id TEXT,date TEXT,name TEXT);
 CREATE TABLE IF NOT EXISTS monthly(id TEXT,name TEXT,qty TEXT,price REAL,month TEXT,done INTEGER);
+CREATE TABLE IF NOT EXISTS debts(id TEXT,gender TEXT,name TEXT,phone TEXT,address TEXT,date TEXT,amount REAL,paid REAL,done INTEGER);
 CREATE TABLE IF NOT EXISTS items(list_id TEXT,id TEXT,name TEXT,qty REAL,price REAL,done INTEGER);`;
 function writeDb(){
   db.run('BEGIN');
   try{
-    ['meta','expenses','income','funds','fund_entries','lists','items','monthly'].forEach(t=>db.run('DELETE FROM '+t));
+    ['meta','expenses','income','funds','fund_entries','lists','items','monthly','debts'].forEach(t=>db.run('DELETE FROM '+t));
     const add=(t,v)=>db.run(`INSERT INTO ${t} VALUES(${v.map(()=>'?').join()})`,v);
     ['version','updated','currency','theme'].forEach(k=>add('meta',[k,String(S[k])]));
     S.expenses.forEach(x=>add('expenses',[x.id,x.date,x.note,x.cat,x.amount,x.detail||'']));
     S.incomes.forEach(x=>add('income',[x.id,x.date,x.note,x.amount]));
     ['emergency','urgent'].forEach(k=>{const f=S[k];add('funds',[k,f.target,f.daily,f.by]);f.log.forEach(x=>add('fund_entries',[k,x.id,x.date,x.note,x.amount]))});
+    S.debts.forEach(x=>add('debts',[x.id,x.gender,x.name,x.phone,x.address,x.date,x.amount,x.paid,+!!x.done]));
     S.monthly.forEach(m=>add('monthly',[m.id,m.name,m.qty,m.price,m.month,+!!m.done]));
     S.lists.forEach(l=>{add('lists',[l.id,l.date,l.name]);l.items.forEach(i=>add('items',[l.id,i.id,i.name,i.qty,i.price,+i.done]))});
     db.run('COMMIT');
@@ -400,6 +418,7 @@ function readDb(bytes){
       expenses:all('SELECT * FROM expenses ORDER BY rowid').map(x=>({id:x.id,date:x.date,note:x.name,cat:x.category,amount:x.amount,detail:x.note})),
       incomes:all('SELECT id,date,name AS note,amount FROM income ORDER BY rowid'),
       monthly:all("SELECT name FROM sqlite_master WHERE type='table' AND name='monthly'").length?all('SELECT * FROM monthly ORDER BY rowid'):undefined,
+      debts:all("SELECT name FROM sqlite_master WHERE type='table' AND name='debts'").length?all('SELECT * FROM debts ORDER BY rowid'):[],
       emergency:fund('emergency'),urgent:fund('urgent'),
       lists:all('SELECT * FROM lists ORDER BY rowid').map(l=>({...l,items:all('SELECT * FROM items WHERE list_id=? ORDER BY rowid',[l.id])}))});
   }finally{src.close()}
@@ -487,7 +506,7 @@ function expensesView(){
   const t=totals(),m=S.expenses.filter(x=>x.date.startsWith(t.m));
   const tiles=allCats().map(c=>{const[i,col]=catInfo(c);return `<div class="tile" style="background:${col}">${ic(i)} ${esc(c)}<strong>${money(sum(m.filter(x=>x.cat===c)))}</strong></div>`}).join('');
   const list=grouped(S.expenses,'editExp',x=>catInfo(x.cat)[0],x=>catInfo(x.cat)[1],x=>x.note||x.cat,x=>[x.detail,x.cat]);
-  return `<section class="hero"><p>Spent in ${monthName(t.m)}</p><b>${money(t.spent)}</b>
+  return `<section class="hero"><div class="top"><span><p>Spent in ${monthName(t.m)}</p><b>${money(t.spent)}</b></span><button data-act="tab" data-id="inc" aria-label="Open income">${ic('wallet')} Income</button></div>
     <div class="row"><div>${whenWord()[0].toUpperCase()+whenWord().slice(1)}<strong>${money(sum(S.expenses.filter(x=>onSel(x.date))))}</strong></div>
     <div>Income<strong>${money(t.income)}</strong></div><div>Remaining<strong>${t.remaining}</strong></div></div></section>
     <div class="tiles">${tiles}</div>${list||empty(sel?'No expenses on this date.':'No expenses yet.<br>Tap the add button to start.')}`;
@@ -586,14 +605,35 @@ function shopView(){
       <span class="amt">${money(i.qty*i.price)}</span></div>`).join('')||empty('This list is empty.'));
 }
 
-const ADD={exp:'Add expense',inc:'Add income',emergency:'Add saving',urgent:'Add saving'};
+const ADD={debt:'Add debt',exp:'Add expense',inc:'Add income',emergency:'Add saving',urgent:'Add saving'};
+const debtPaid=d=>d.done?d.amount:Math.min(d.paid,d.amount);
+function debtView(){
+  const total=sum(S.debts),paid=sum(S.debts,debtPaid),open=S.debts.filter(d=>!d.done).length,pct=total?paid/total*100:0;
+  const list=[...S.debts].sort((a,b)=>(a.done-b.done)||b.date.localeCompare(a.date));
+  const cards=list.map(d=>{
+    const p=debtPaid(d),pc=d.amount?Math.round(p/d.amount*100):100,armed=debtArmed===d.id;
+    return `<article class="dcard ${d.done?'paid':''}">
+      <div class="dhead"><button class="check" data-act="tickDebt" data-id="${d.id}" aria-label="Mark as paid" aria-pressed="${d.done}">${d.done?ic('check'):''}</button>
+        <span class="avatar ${d.gender}">${ic(d.gender==='f'?'female':'male')}</span>
+        <span class="grow" style="min-width:0"><b>${esc(d.name)}</b><br><span class="chip ${d.done?'ok':'due'}">${d.done?'Paid':'Due'}</span></span>
+        <span class="amt" style="font-size:16px">${money(d.amount)}</span></div>
+      <div class="dmeta">${d.phone?`<span>${ic('phone')}${esc(d.phone)}</span>`:''}${d.address?`<span>${ic('map-pin')}${esc(d.address)}</span>`:''}<span>${ic('calendar-days')}Loan taken ${nice(d.date)}</span></div>
+      ${bar(pc)}<div class="row mute" style="margin-top:6px;font-size:12px"><span class="grow">Paid ${money(p)} · ${pc}%</span><span>${d.done?'Cleared':'Due '+money(d.amount-p)}</span></div>
+      <div class="dact">${d.done?'':`<button data-act="payDebt" data-id="${d.id}">${ic('plus')} Payment</button>`}
+        <button data-act="editDebt" data-id="${d.id}">${ic('pencil')} Edit</button>
+        <button class="del ${armed?'armed':''}" data-act="delDebt" data-id="${d.id}">${ic('trash-2')} ${armed?'Sure?':'Delete'}</button></div></article>`;
+  }).join('');
+  return `<section class="hero" style="--t:#3b6fd8;--t2:#1e3a8a"><p>Total debt</p><b>${money(total)}</b>
+    <div class="row"><div>Paid<strong>${money(paid)}</strong></div><div>Due<strong>${money(total-paid)}</strong></div><div>Open<strong>${open}/${S.debts.length}</strong></div></div>${bar(pct)}</section>
+    <h2><span>Debts</span><span class="mute">tick when fully paid</span></h2>${cards||empty('No debts added.<br>Tap the add button to add one.')}`;
+}
 function render(){
   applyTheme();
-  const views={exp:expensesView,inc:incomeView,shop:shopView,emergency:fundView,urgent:fundView};
+  const views={debt:debtView,exp:expensesView,inc:incomeView,shop:shopView,emergency:fundView,urgent:fundView};
   const datebar=sel?`<div class="datebar"><button class="icon" data-act="prev" aria-label="Previous">${ic('chevron-left')}</button><b>${selLabel()}</b>
     <button class="icon" data-act="next" aria-label="Next">${ic('chevron-right')}</button><button class="icon" data-act="allDates" aria-label="Show all dates">${ic('x')}</button></div>`:'';
   $('#view').innerHTML=datebar+views[tab]();
-  $('#nav').innerHTML=TABS.map(([k,i,n])=>`<button class="${k===tab?'on':''}" data-act="tab" data-id="${k}">${ic(i)}<span>${n}</span></button>`).join('');
+  $('#nav').innerHTML=TABS.map(([k,i,n])=>`<button class="${k===tab||(k==='exp'&&tab==='inc')?'on':''}" data-act="tab" data-id="${k}">${ic(i)}<span>${n}</span></button>`).join('');
   $('#fab').setAttribute('aria-label',tab==='shop'?(monthlyOpen?'Add monthly item':openList?'Add item':'New list'):ADD[tab]);
 }
 
@@ -662,6 +702,21 @@ function monthlyForm(x){
     ['price','Price (total for this item)','number',x?.price??'',req],['month','Month','month',x?.month??mMonth,req]],
     v=>{const n={name:v.name,qty:v.qty,price:+v.price,month:v.month};x?Object.assign(x,n):S.monthly.push({id:uid(),done:false,...n});mMonth=n.month},
     x&&(()=>remove(S.monthly,x)));
+}
+function debtForm(x){
+  form(x?'Edit debt':'Add debt',[
+    ['gender','Person','select',x?.gender==='f'?'Female':'Male',['Male','Female']],
+    ['name','Name','text',x?.name??'',req],['phone','Phone number','tel',x?.phone??'','inputmode="tel" placeholder="03xx xxxxxxx"'],
+    ['address','Address','text',x?.address??''],['date','Date loan taken','date',x?.date??day(),req],
+    ['amount','Loan amount','number',x?.amount??'',req],['paid','Paid so far (optional)','number',x?debtPaid(x):'']],
+    v=>{const n={gender:v.gender==='Female'?'f':'m',name:v.name,phone:v.phone,address:v.address,date:v.date,amount:+v.amount,paid:+(v.paid||0)};
+      if(x){Object.assign(x,n);if(n.amount>0&&n.paid>=n.amount)x.done=true;else if(x.done&&n.paid<n.amount)x.done=false}
+      else S.debts.push({id:uid(),done:n.amount>0&&n.paid>=n.amount,...n})},
+    x&&(()=>remove(S.debts,x)));
+}
+function payForm(x){
+  form('Add payment',[['pay','Amount paid now','number',x.amount-debtPaid(x),req]],
+    v=>{x.paid=Math.min(x.amount,debtPaid(x)+ +v.pay);if(x.paid>=x.amount)x.done=true});
 }
 function listForm(l){
   form(l?'Edit list':'New shopping list',[['name','List name','text',l?.name??'',req],['date','Date','date',l?.date??viewDay(),req]],
@@ -867,6 +922,13 @@ document.addEventListener('click',e=>{
     openMonthly:()=>{monthlyOpen=true;render();scrollTo(0,0)},
     closeMonthly:()=>{monthlyOpen=false;render()},
     tickMonthly:()=>{const x=S.monthly.find(y=>y.id===id);x.done=!x.done;save();render()},
+    tickDebt:()=>{const d=S.debts.find(y=>y.id===id);if(d.done){d.done=false;if(d.paid>=d.amount)d.paid=0}else{d.done=true;d.paid=d.amount}save();render()},
+    editDebt:()=>debtForm(S.debts.find(y=>y.id===id)),
+    payDebt:()=>payForm(S.debts.find(y=>y.id===id)),
+    delDebt:()=>{
+      if(debtArmed!==id){debtArmed=id;clearTimeout(debtTimer);debtTimer=setTimeout(()=>{debtArmed='';if(tab==='debt')render()},4000);render();return}
+      debtArmed='';clearTimeout(debtTimer);remove(S.debts,S.debts.find(y=>y.id===id));save();render();toast('Debt deleted');
+    },
     editMonthly:()=>monthlyForm(S.monthly.find(x=>x.id===id)),
     monthlyToExp:()=>expenseForm(null,{amount:monthlyStats().got?monthlyStats().spent:monthlyStats().total,cat:'Food',note:'Monthly items',date:mMonth===thisMonth()?day():mMonth+'-01'}),
     resetMonthly:()=>{
@@ -885,7 +947,7 @@ document.addEventListener('click',e=>{
     nextMonth:()=>{mMonth=shiftMonth(mMonth,1);render()},
     gotoMonth:()=>{mMonth=id;render();scrollTo(0,0)},
     copyMonthly:()=>{const from=monthsWithItems().find(x=>x<mMonth);if(!from)return;monthItems(from).forEach(x=>S.monthly.push({...x,id:uid(),month:mMonth,done:false}));save();render();toast('Items copied')},
-    add:()=>tab==='shop'&&monthlyOpen?monthlyForm():tab==='exp'?expenseForm():tab==='inc'?incomeForm():tab==='shop'?(l?itemForm(l):listForm()):savingForm(),
+    add:()=>tab==='shop'&&monthlyOpen?monthlyForm():tab==='exp'?expenseForm():tab==='inc'?incomeForm():tab==='debt'?debtForm():tab==='shop'?(l?itemForm(l):listForm()):savingForm(),
     editExp:()=>expenseForm(S.expenses.find(x=>x.id===id)),
     editInc:()=>incomeForm(S.incomes.find(x=>x.id===id)),
     editDep:()=>savingForm(f.log.find(x=>x.id===id)),
