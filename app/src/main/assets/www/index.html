@@ -317,7 +317,7 @@ const NEW='＋ Custom category';
 const catInfo=c=>Object.hasOwn(CATS,c)?CATS[c]:['tag','#4b6fb5'];
 const allCats=()=>[...new Set([...Object.keys(CATS),...S.expenses.map(x=>x.cat)])];
 const thisMonth=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
-const SEED=[["Flour 20 kg packet", "1 packet", 3600], ["Sugar", "5 Kg", 700], ["Tea Patti", "1/5 kg", 1200], ["Dalda", "4 Packets", 1840], ["4 Types of Dalls", "1 Kg", 1200], ["Salt", "3 Packets", 90], ["Laal Mirch", "1 Pao", 200], ["Dana Mirch", "1 Pao", 200], ["Haldi", "1 Pao", 200], ["Murgh Masala", "4 Packets", 320], ["Biryani Masala", "4 Packets", 320], ["Chat Masala", "4 Packets", 200], ["Garam Masala", "4 Packets", 320], ["Daal Masala", "4 Packets", 320], ["Aalo", "5 KG", 500], ["Piaz", "3 Kg", 300], ["Tamatar", "3 Kg", 400], ["Lehsan", "2 Kg", 300], ["Chawal Tota", "5 Kg", 900], ["Saban", "4 Packs", 600], ["Tarain", "4 Packets", 200], ["Sirf Excel", "1.5 kg", 400], ["Noodels", "4 Packs", 400], ["Double Roti", "1 Packet", 200], ["Dahi", "1 Kg", 300], ["Dhanya", "1 Pack", 200], ["Cold Rinks", "6 Packs", 1000], ["Biscuits", "4 Packs", 200], ["Nimko", "2 Packs", 200], ["Murghi", "2 KG", 1500], ["Qeema", "", 1200]].map(([name,qty,price],i)=>({id:'m'+(i+1),name,qty,price,month:thisMonth()}));
+const SEED=[["Flour 20 kg packet", "1 packet", 3600], ["Sugar", "5 Kg", 700], ["Tea Patti", "1/5 kg", 1200], ["Dalda", "4 Packets", 1840], ["4 Types of Dalls", "1 Kg", 1200], ["Salt", "3 Packets", 90], ["Laal Mirch", "1 Pao", 200], ["Dana Mirch", "1 Pao", 200], ["Haldi", "1 Pao", 200], ["Murgh Masala", "4 Packets", 320], ["Biryani Masala", "4 Packets", 320], ["Chat Masala", "4 Packets", 200], ["Garam Masala", "4 Packets", 320], ["Daal Masala", "4 Packets", 320], ["Aalo", "5 KG", 500], ["Piaz", "3 Kg", 300], ["Tamatar", "3 Kg", 400], ["Lehsan", "2 Kg", 300], ["Chawal Tota", "5 Kg", 900], ["Saban", "4 Packs", 600], ["Tarain", "4 Packets", 200], ["Sirf Excel", "1.5 kg", 400], ["Noodels", "4 Packs", 400], ["Double Roti", "1 Packet", 200], ["Dahi", "1 Kg", 300], ["Dhanya", "1 Pack", 200], ["Cold Rinks", "6 Packs", 1000], ["Biscuits", "4 Packs", 200], ["Nimko", "2 Packs", 200], ["Murghi", "2 KG", 1500], ["Qeema", "", 1200]].map(([name,qty,price],i)=>({id:'m'+(i+1),name,qty,price,month:thisMonth(),done:false}));
 const blank=()=>({version:2,monthly:SEED.map(x=>({...x})),updated:0,currency:'Rs',theme:'system',expenses:[],incomes:[],emergency:{target:0,by:'',daily:0,log:[]},urgent:{target:0,by:'',daily:0,log:[]},lists:[]});
 
 let S=blank(),tab='exp',openList=null,monthlyOpen=false,mMonth=thisMonth(),resetArmed='',resetTimer=0,delArmed='',delTimer=0,sel='',db=null,SQL=null;
@@ -345,7 +345,7 @@ function clean(d){
   if(d.version===1&&num(d.income))incomes.push({id:uid(),amount:num(d.income),note:'Monthly income',date:day().slice(0,8)+'01'});
   return{version:2,updated:num(d.updated),currency:str(d.currency||'Rs').slice(0,5),theme:['light','dark'].includes(d.theme)?d.theme:'system',
     expenses:d.expenses.map(x=>({id:id(x.id),amount:num(x.amount),cat:str(x.cat).trim()||'Miscellaneous',note:str(x.note),detail:str(x.detail),date:date(x.date)})),
-    incomes,monthly:(Array.isArray(d.monthly)?d.monthly:SEED).map(m=>({id:id(m.id),name:str(m.name),qty:str(m.qty),price:num(m.price),month:/^\d{4}-\d\d$/.test(m.month)?m.month:thisMonth()})),emergency:fund(d.emergency),urgent:fund(d.urgent),
+    incomes,monthly:(Array.isArray(d.monthly)?d.monthly:SEED).map(m=>({id:id(m.id),name:str(m.name),qty:str(m.qty),price:num(m.price),done:!!+m.done,month:/^\d{4}-\d\d$/.test(m.month)?m.month:thisMonth()})),emergency:fund(d.emergency),urgent:fund(d.urgent),
     lists:d.lists.map(l=>({id:id(l.id),name:str(l.name),date:date(l.date),items:(l.items||[]).map(i=>({id:id(i.id),name:str(i.name),qty:num(i.qty),price:num(i.price),done:!!i.done}))}))};
 }
 
@@ -357,7 +357,7 @@ CREATE TABLE IF NOT EXISTS income(id TEXT,date TEXT,name TEXT,amount REAL);
 CREATE TABLE IF NOT EXISTS funds(fund TEXT PRIMARY KEY,target REAL,daily REAL,by_date TEXT);
 CREATE TABLE IF NOT EXISTS fund_entries(fund TEXT,id TEXT,date TEXT,note TEXT,amount REAL);
 CREATE TABLE IF NOT EXISTS lists(id TEXT,date TEXT,name TEXT);
-CREATE TABLE IF NOT EXISTS monthly(id TEXT,name TEXT,qty TEXT,price REAL,month TEXT);
+CREATE TABLE IF NOT EXISTS monthly(id TEXT,name TEXT,qty TEXT,price REAL,month TEXT,done INTEGER);
 CREATE TABLE IF NOT EXISTS items(list_id TEXT,id TEXT,name TEXT,qty REAL,price REAL,done INTEGER);`;
 function writeDb(){
   db.run('BEGIN');
@@ -368,7 +368,7 @@ function writeDb(){
     S.expenses.forEach(x=>add('expenses',[x.id,x.date,x.note,x.cat,x.amount,x.detail||'']));
     S.incomes.forEach(x=>add('income',[x.id,x.date,x.note,x.amount]));
     ['emergency','urgent'].forEach(k=>{const f=S[k];add('funds',[k,f.target,f.daily,f.by]);f.log.forEach(x=>add('fund_entries',[k,x.id,x.date,x.note,x.amount]))});
-    S.monthly.forEach(m=>add('monthly',[m.id,m.name,m.qty,m.price,m.month]));
+    S.monthly.forEach(m=>add('monthly',[m.id,m.name,m.qty,m.price,m.month,+!!m.done]));
     S.lists.forEach(l=>{add('lists',[l.id,l.date,l.name]);l.items.forEach(i=>add('items',[l.id,i.id,i.name,i.qty,i.price,+i.done]))});
     db.run('COMMIT');
   }catch(e){db.run('ROLLBACK');throw e}
@@ -512,22 +512,23 @@ const monthItems=m=>S.monthly.filter(x=>x.month===m);
 const monthsWithItems=()=>[...new Set(S.monthly.map(x=>x.month))].sort().reverse();
 function monthlyStats(){
   const items=monthItems(mMonth),top=items.reduce((a,m)=>m.price>(a?.price??-1)?m:a,null);
-  return{total:sum(items,m=>m.price),count:items.length,top,months:monthsWithItems().length};
+  const got=items.filter(x=>x.done);
+  return{total:sum(items,m=>m.price),count:items.length,top,months:monthsWithItems().length,got:got.length,spent:sum(got,m=>m.price)};
 }
 function monthlyTile(){
   const m=monthlyStats(),box='flex:1;background:#ffffff22;border-radius:12px;padding:8px 10px;font-size:12px',num='display:block;font-size:15px';
   return `<button class="hero" style="width:100%;text-align:left;--t:#0f7d63;--t2:#0a4a3a" data-act="openMonthly">
     <span class="row"><span class="grow"><p>Monthly items · ${monthName(mMonth)}</p><b>${money(m.total)}</b></span>${ic('chevron-right')}</span>
-    <span class="row"><span style="${box}">Items<strong style="${num}">${m.count}</strong></span>
+    <span class="row"><span style="${box}">Bought<strong style="${num}">${m.got}/${m.count}</strong></span>
     <span style="${box}">Months<strong style="${num}">${m.months}</strong></span></span></button>`;
 }
 function monthlyView(){
   const m=monthlyStats(),items=monthItems(mMonth);
   const earlier=monthsWithItems().find(x=>x<mMonth);
-  const rows=items.map((x,i)=>`<button class="card row" style="width:100%;text-align:left" data-act="editMonthly" data-id="${x.id}">
-      <span class="mute" style="width:24px;text-align:center;flex:none">${i+1}</span>
-      <span class="grow"><b>${esc(x.name)}</b>${x.qty?`<br><span class="mute">${esc(x.qty)}</span>`:''}</span>
-      <span class="amt">${money(x.price)}</span></button>`).join('');
+  const rows=items.map(x=>`<div class="card row ${x.done?'done':''}">
+      <button class="check" data-act="tickMonthly" data-id="${x.id}" aria-label="Mark bought" aria-pressed="${x.done}">${x.done?ic('check'):''}</button>
+      <button class="grow" style="text-align:left" data-act="editMonthly" data-id="${x.id}"><span class="name"><b>${esc(x.name)}</b></span>${x.qty?`<br><span class="mute">${esc(x.qty)}</span>`:''}</button>
+      <span class="amt">${money(x.price)}</span></div>`).join('');
   const all=monthsWithItems().map(k=>`<button class="card row" style="width:100%;text-align:left;${k===mMonth?'border-color:var(--brand)':''}" data-act="gotoMonth" data-id="${k}">
       <span class="dot" style="background:#12805c22;color:var(--brand)">${ic('calendar-days')}</span>
       <span class="grow"><b>${monthName(k)}</b><br><span class="mute">${monthItems(k).length} items</span></span>
@@ -536,8 +537,8 @@ function monthlyView(){
     <div class="datebar"><button class="icon" data-act="prevMonth" aria-label="Previous month">${ic('chevron-left')}</button><b>${monthName(mMonth)}${mMonth===thisMonth()?' <span class="mute">(this month)</span>':''}</b>
     <button class="icon" data-act="nextMonth" aria-label="Next month">${ic('chevron-right')}</button></div>
     <section class="hero" style="--t:#0f7d63;--t2:#0a4a3a"><p>Total for ${monthName(mMonth)}</p><b>${money(m.total)}</b>
-    <div class="row"><div>Items<strong>${m.count}</strong></div><div>Highest<strong>${m.top?money(m.top.price):'—'}</strong></div></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">${m.total?'<button data-act="monthlyToExp">Add total to expenses</button>':''}
+    <div class="row"><div>Bought<strong>${m.got}/${m.count}</strong></div><div>Spent<strong>${money(m.spent)}</strong></div><div>To buy<strong>${money(m.total-m.spent)}</strong></div></div>${bar(m.count?m.got/m.count*100:0)}
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${m.total?`<button data-act="monthlyToExp">${m.got?'Add bought total to expenses':'Add total to expenses'}</button>`:''}
     <button data-act="resetMonthly">${ic('rotate-ccw')} ${resetArmed===mMonth?'Tap again to reset':'Reset to default'}</button>
     ${m.count?`<button data-act="deleteMonth">${ic('trash-2')} ${delArmed===mMonth?'Tap again to delete':'Delete month'}</button>`:''}</div></section>
     <h2><span>Items</span><span class="mute">tap to edit or delete</span></h2>
@@ -642,7 +643,7 @@ function monthlyForm(x){
   form(x?'Edit monthly item':'Add monthly item',[
     ['name','Item name','text',x?.name??'',req],['qty','Quantity','text',x?.qty??'','placeholder="e.g. 5 Kg, 4 Packets, 1 Pao"'],
     ['price','Price (total for this item)','number',x?.price??'',req],['month','Month','month',x?.month??mMonth,req]],
-    v=>{const n={name:v.name,qty:v.qty,price:+v.price,month:v.month};x?Object.assign(x,n):S.monthly.push({id:uid(),...n});mMonth=n.month},
+    v=>{const n={name:v.name,qty:v.qty,price:+v.price,month:v.month};x?Object.assign(x,n):S.monthly.push({id:uid(),done:false,...n});mMonth=n.month},
     x&&(()=>remove(S.monthly,x)));
 }
 function listForm(l){
@@ -845,12 +846,13 @@ document.addEventListener('click',e=>{
     tab:()=>{tab=id;openList=null;monthlyOpen=false;render();scrollTo(0,0)},
     openMonthly:()=>{monthlyOpen=true;render();scrollTo(0,0)},
     closeMonthly:()=>{monthlyOpen=false;render()},
+    tickMonthly:()=>{const x=S.monthly.find(y=>y.id===id);x.done=!x.done;save();render()},
     editMonthly:()=>monthlyForm(S.monthly.find(x=>x.id===id)),
-    monthlyToExp:()=>expenseForm(null,{amount:monthlyStats().total,cat:'Food',note:'Monthly items',date:mMonth===thisMonth()?day():mMonth+'-01'}),
+    monthlyToExp:()=>expenseForm(null,{amount:monthlyStats().got?monthlyStats().spent:monthlyStats().total,cat:'Food',note:'Monthly items',date:mMonth===thisMonth()?day():mMonth+'-01'}),
     resetMonthly:()=>{
       if(resetArmed!==mMonth){resetArmed=mMonth;clearTimeout(resetTimer);resetTimer=setTimeout(()=>{resetArmed='';if(monthlyOpen)render()},4000);render();return}
       resetArmed='';clearTimeout(resetTimer);
-      S.monthly=S.monthly.filter(x=>x.month!==mMonth).concat(SEED.map(x=>({...x,id:uid(),month:mMonth})));
+      S.monthly=S.monthly.filter(x=>x.month!==mMonth).concat(SEED.map(x=>({...x,id:uid(),month:mMonth,done:false})));
       save();render();toast('Reset to the default items');
     },
     deleteMonth:()=>{
@@ -862,7 +864,7 @@ document.addEventListener('click',e=>{
     prevMonth:()=>{mMonth=shiftMonth(mMonth,-1);render()},
     nextMonth:()=>{mMonth=shiftMonth(mMonth,1);render()},
     gotoMonth:()=>{mMonth=id;render();scrollTo(0,0)},
-    copyMonthly:()=>{const from=monthsWithItems().find(x=>x<mMonth);if(!from)return;monthItems(from).forEach(x=>S.monthly.push({...x,id:uid(),month:mMonth}));save();render();toast('Items copied')},
+    copyMonthly:()=>{const from=monthsWithItems().find(x=>x<mMonth);if(!from)return;monthItems(from).forEach(x=>S.monthly.push({...x,id:uid(),month:mMonth,done:false}));save();render();toast('Items copied')},
     add:()=>tab==='shop'&&monthlyOpen?monthlyForm():tab==='exp'?expenseForm():tab==='inc'?incomeForm():tab==='shop'?(l?itemForm(l):listForm()):savingForm(),
     editExp:()=>expenseForm(S.expenses.find(x=>x.id===id)),
     editInc:()=>incomeForm(S.incomes.find(x=>x.id===id)),
