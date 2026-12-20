@@ -13,7 +13,12 @@
 :root[data-theme="dark"]{--bg:#0e1512;--card:#17211d;--ink:#eaf3ee;--mute:#93a59c;--line:#26352e;color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{font:15px/1.45 system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-.app{max-width:480px;margin:0 auto;padding:0 16px calc(130px + env(safe-area-inset-bottom))}
+.app{max-width:480px;margin:0 auto;padding:0 16px;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+header{flex:none}
+#view{flex:1;min-height:0;display:flex;flex-direction:column}
+.pin{flex:none;padding-bottom:6px}
+.scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 header{display:flex;align-items:center;gap:8px;padding:7px 0 8px}
 header .icon{min-width:34px;height:34px;border-radius:10px}header .icon .ic{width:18px;height:18px}
 header h1,header small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -478,6 +483,7 @@ function applyTheme(){
 prefersDark.addEventListener?.('change',applyTheme);
 
 /* ---------- views ---------- */
+const top0=()=>{const e=$('.scroll');if(e)e.scrollTop=0};
 const empty=t=>`<div class="empty">${t}</div>`;
 const bar=p=>`<div class="bar"><i style="width:${Math.min(100,Math.max(0,p))}%"></i></div>`;
 const isMonth=()=>sel.length===7;
@@ -511,7 +517,7 @@ function expensesView(){
   return `<section class="hero"><div class="top"><span><p>Spent in ${monthName(t.m)}</p><b>${money(t.spent)}</b></span><button data-act="tab" data-id="inc" aria-label="Open income">${ic('wallet')} Income</button></div>
     <div class="row"><div>${whenWord()[0].toUpperCase()+whenWord().slice(1)}<strong>${money(sum(S.expenses.filter(x=>onSel(x.date))))}</strong></div>
     <div>Income<strong>${money(t.income)}</strong></div><div>Remaining<strong>${t.remaining}</strong></div></div></section>
-    <div class="tiles">${tiles}</div>${list||empty(sel?'No expenses on this date.':'No expenses yet.<br>Tap the add button to start.')}`;
+    <div class="tiles">${tiles}</div><!--/pin-->${list||empty(sel?'No expenses on this date.':'No expenses yet.<br>Tap the add button to start.')}`;
 }
 
 function incomeView(){
@@ -519,7 +525,7 @@ function incomeView(){
   const list=grouped(S.incomes,'editInc',()=>'banknote',()=>'#12805c',x=>x.note||'Income',null,'+');
   return `<section class="hero"><p>Income in ${monthName(t.m)}</p><b>${money(t.income)}</b>
     <div class="row"><div>Spent<strong>${money(t.spent)}</strong></div><div>Saved<strong>${money(t.saved)}</strong></div><div>Remaining<strong>${t.remaining}</strong></div></div></section>
-    ${list||empty(sel?'No income on this date.':'No income yet.<br>Tap the add button to add salary or other income.')}`;
+    <!--/pin-->${list||empty(sel?'No income on this date.':'No income yet.<br>Tap the add button to add salary or other income.')}`;
 }
 
 function fundView(){
@@ -540,7 +546,7 @@ function fundView(){
   return `<section class="hero" style="${tab==='urgent'?'--t:#e07a2f;--t2:#a8461a':''}"><div class="top"><span><p>${name}</p><b>${money(total)}</b></span><button data-act="target">${ic('target')} Set target</button></div>
     <p>of ${money(f.target)} · ${Math.round(pct)}%</p>${bar(pct)}
     <div class="row"><div>Remaining<strong>${money(left)}</strong></div><div>Saved ${whenWord()}<strong>${money(onDay)}</strong></div><div>Daily goal<strong>${money(f.daily)}</strong></div></div></section>
-    <div class="card" style="margin-top:12px">${plan}${f.daily?`<button class="btn" data-act="quick">${ic('plus')} Add today's ${money(f.daily)}</button>`:''}</div>
+    <!--/pin--><div class="card" style="margin-top:12px">${plan}${f.daily?`<button class="btn" data-act="quick">${ic('plus')} Add today's ${money(f.daily)}</button>`:''}</div>
     <h2><span>History</span></h2>${rows||empty(sel?'No entries on this date.':'No savings yet. Start today!')}`;
 }
 
@@ -579,7 +585,7 @@ function monthlyView(){
     <div class="acts">${m.total?`<button data-act="monthlyToExp" aria-label="${m.got?'Add bought total to expenses':'Add total to expenses'}">${ic('receipt')} Add to expense</button>`:''}
     <button data-act="resetMonthly" class="${armR?'armed':''}" aria-label="Reset to default items">${ic('rotate-ccw')} ${armR?'Sure?':'Reset'}</button>
     ${m.count?`<button data-act="deleteMonth" class="${armD?'armed':''}" aria-label="Delete this month">${ic('trash-2')} ${armD?'Sure?':'Delete'}</button>`:''}</div></section>
-    <h2><span>Items</span><span class="mute">tap to edit or delete</span></h2>
+    <!--/pin--><h2><span>Items</span><span class="mute">tap to edit or delete</span></h2>
     ${rows||empty(`No items for ${monthName(mMonth)}.<br>Tap the add button to add one.`+(earlier?`<button class="btn" data-act="copyMonthly">Copy ${items.length?'':'all '}items from ${monthName(earlier)}</button>`:''))}
     ${items.length?`<div class="card row" style="margin-top:12px;background:var(--brand);color:#fff;border:0"><b class="grow">Total</b><b class="amt">${money(m.total)}</b></div>`:''}
     ${all?`<h2><span>All months</span></h2>${all}`:''}`;
@@ -589,7 +595,7 @@ function shopView(){
   const l=S.lists.find(x=>x.id===openList);
   if(!l){
     openList=null;
-    return monthlyTile()+`<h2><span>My shopping lists</span></h2>`+(S.lists.filter(l=>inSel(l.date)).map(l=>{
+    return monthlyTile()+`<!--/pin--><h2><span>My shopping lists</span></h2>`+(S.lists.filter(l=>inSel(l.date)).map(l=>{
       const done=l.items.filter(i=>i.done).length;
       return `<button class="card" style="width:100%;text-align:left" data-act="open" data-id="${l.id}">
         <span class="row"><span class="grow"><b>${esc(l.name)}</b><br><span class="mute">${nice(l.date)} · ${done}/${l.items.length} bought</span></span>
@@ -600,7 +606,7 @@ function shopView(){
   return `<div class="row" style="margin-bottom:10px"><button class="icon" data-act="back" aria-label="Back">${ic('arrow-left')}</button>
     <b class="grow">${esc(l.name)}</b><button class="icon" data-act="editList" aria-label="Edit list">${ic('pencil')}</button></div>
     <section class="hero"><p>List total</p><b>${money(sum(l.items,i=>i.qty*i.price))}</b><p>In cart: ${money(bought)}</p>
-    ${bought?'<button data-act="toExp">Add bought total to expenses</button>':''}</section><h2><span>Items</span></h2>`+
+    ${bought?'<button data-act="toExp">Add bought total to expenses</button>':''}</section><!--/pin--><h2><span>Items</span></h2>`+
     (l.items.map(i=>`<div class="card row ${i.done?'done':''}">
       <button class="check" data-act="tick" data-id="${i.id}" aria-label="Mark bought" aria-pressed="${i.done}">${i.done?ic('check'):''}</button>
       <button class="grow" style="text-align:left" data-act="editItem" data-id="${i.id}"><span class="name">${esc(i.name)}</span><br><span class="mute">${i.qty} × ${money(i.price)}</span></button>
@@ -627,14 +633,17 @@ function debtView(){
   }).join('');
   return `<section class="hero" style="--t:#3b6fd8;--t2:#1e3a8a"><p>Total debt</p><b>${money(total)}</b>
     <div class="row"><div>Paid<strong>${money(paid)}</strong></div><div>Due<strong>${money(total-paid)}</strong></div><div>Open<strong>${open}/${S.debts.length}</strong></div></div>${bar(pct)}</section>
-    <h2><span>Debts</span><span class="mute">tick when fully paid</span></h2>${cards||empty('No debts added.<br>Tap the add button to add one.')}`;
+    <!--/pin--><h2><span>Debts</span><span class="mute">tick when fully paid</span></h2>${cards||empty('No debts added.<br>Tap the add button to add one.')}`;
 }
 function render(){
   applyTheme();
   const views={debt:debtView,exp:expensesView,inc:incomeView,shop:shopView,emergency:fundView,urgent:fundView};
   const datebar=sel?`<div class="datebar"><button class="icon" data-act="prev" aria-label="Previous">${ic('chevron-left')}</button><b>${selLabel()}</b>
     <button class="icon" data-act="next" aria-label="Next">${ic('chevron-right')}</button><button class="icon" data-act="allDates" aria-label="Show all dates">${ic('x')}</button></div>`:'';
-  $('#view').innerHTML=datebar+views[tab]();
+  const old=$('.scroll'),keep=old?old.scrollTop:0;
+  const html=datebar+views[tab](),cut=html.indexOf('<!--/pin-->');
+  $('#view').innerHTML=cut<0?`<div class="scroll">${html}</div>`:`<div class="pin">${html.slice(0,cut)}</div><div class="scroll">${html.slice(cut+11)}</div>`;
+  if($('.scroll'))$('.scroll').scrollTop=keep;
   $('#nav').innerHTML=TABS.map(([k,i,n])=>`<button class="${k===tab||(k==='exp'&&tab==='inc')?'on':''}" data-act="tab" data-id="${k}">${ic(i)}<span>${n}</span></button>`).join('');
   $('#fab').setAttribute('aria-label',tab==='shop'?(monthlyOpen?'Add monthly item':openList?'Add item':'New list'):ADD[tab]);
 }
@@ -920,8 +929,8 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const id=b.dataset.id,l=S.lists.find(x=>x.id===openList),f=S[tab];
   const act={
-    tab:()=>{tab=id;openList=null;monthlyOpen=false;render();scrollTo(0,0)},
-    openMonthly:()=>{monthlyOpen=true;render();scrollTo(0,0)},
+    tab:()=>{tab=id;openList=null;monthlyOpen=false;render();top0()},
+    openMonthly:()=>{monthlyOpen=true;render();top0()},
     closeMonthly:()=>{monthlyOpen=false;render()},
     tickMonthly:()=>{const x=S.monthly.find(y=>y.id===id);x.done=!x.done;save();render()},
     tickDebt:()=>{const d=S.debts.find(y=>y.id===id);if(d.done){d.done=false;if(d.paid>=d.amount)d.paid=0}else{d.done=true;d.paid=d.amount}save();render()},
@@ -947,7 +956,7 @@ document.addEventListener('click',e=>{
     },
     prevMonth:()=>{mMonth=shiftMonth(mMonth,-1);render()},
     nextMonth:()=>{mMonth=shiftMonth(mMonth,1);render()},
-    gotoMonth:()=>{mMonth=id;render();scrollTo(0,0)},
+    gotoMonth:()=>{mMonth=id;render();top0()},
     copyMonthly:()=>{const from=monthsWithItems().find(x=>x<mMonth);if(!from)return;monthItems(from).forEach(x=>S.monthly.push({...x,id:uid(),month:mMonth,done:false}));save();render();toast('Items copied')},
     add:()=>tab==='shop'&&monthlyOpen?monthlyForm():tab==='exp'?expenseForm():tab==='inc'?incomeForm():tab==='debt'?debtForm():tab==='shop'?(l?itemForm(l):listForm()):savingForm(),
     editExp:()=>expenseForm(S.expenses.find(x=>x.id===id)),
